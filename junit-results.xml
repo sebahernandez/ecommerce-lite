@@ -1,0 +1,71 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="8.34297">
+<testsuite name="whatsapp-integration.spec.ts" timestamp="2026-01-16T20:04:33.699Z" hostname="chromium" tests="5" failures="0" skipped="0" time="32.339" errors="0">
+<testcase name="WhatsApp Integration › should generate WhatsApp URL with single product" classname="whatsapp-integration.spec.ts" time="6.052">
+<system-out>
+<![CDATA[WhatsApp Message: ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:
+
+1.+Almohada+Memory+Foam+Premium
++++Cantidad:+1
++++Precio+unitario:+$49.99
++++Subtotal:+$49.99
+
+*Total:+$49.99*
+
+¿Podrían+ayudarme+con+esta+cotización?
+]]>
+</system-out>
+</testcase>
+<testcase name="WhatsApp Integration › should generate WhatsApp URL with multiple products" classname="whatsapp-integration.spec.ts" time="6.28">
+<system-out>
+<![CDATA[WhatsApp Message (Multiple Products): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:
+
+1.+Almohada+Memory+Foam+Premium
++++Cantidad:+1
++++Precio+unitario:+$49.99
++++Subtotal:+$49.99
+
+2.+Almohada+de+Plumas
++++Cantidad:+1
++++Precio+unitario:+$39.99
++++Subtotal:+$39.99
+
+*Total:+$89.98*
+
+¿Podrían+ayudarme+con+esta+cotización?
+]]>
+</system-out>
+</testcase>
+<testcase name="WhatsApp Integration › should generate WhatsApp URL with correct quantities" classname="whatsapp-integration.spec.ts" time="6.691">
+<system-out>
+<![CDATA[WhatsApp Message (Quantity 3): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:
+
+1.+Almohada+Memory+Foam+Premium
++++Cantidad:+3
++++Precio+unitario:+$49.99
++++Subtotal:+$149.97
+
+*Total:+$149.97*
+
+¿Podrían+ayudarme+con+esta+cotización?
+]]>
+</system-out>
+</testcase>
+<testcase name="WhatsApp Integration › should update WhatsApp message after modifying cart" classname="whatsapp-integration.spec.ts" time="7.357">
+<system-out>
+<![CDATA[WhatsApp Message (After Increment): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:
+
+1.+Almohada+Memory+Foam+Premium
++++Cantidad:+2
++++Precio+unitario:+$49.99
++++Subtotal:+$99.98
+
+*Total:+$99.98*
+
+¿Podrían+ayudarme+con+esta+cotización?
+]]>
+</system-out>
+</testcase>
+<testcase name="WhatsApp Integration › should format WhatsApp message correctly" classname="whatsapp-integration.spec.ts" time="5.959">
+</testcase>
+</testsuite>
+</testsuites>

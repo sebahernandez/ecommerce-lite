@@ -1,0 +1,293 @@
+{
+  "config": {
+    "configFile": "/Users/sebacure/Desktop/proyectos/ecommerce-lite/playwright.config.ts",
+    "rootDir": "/Users/sebacure/Desktop/proyectos/ecommerce-lite/tests/e2e",
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 5
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "junit-results.xml"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/Users/sebacure/Desktop/proyectos/ecommerce-lite/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 5
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/sebacure/Desktop/proyectos/ecommerce-lite/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.57.0",
+    "workers": 5,
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:4321",
+      "reuseExistingServer": true,
+      "timeout": 120000,
+      "stdout": "ignore",
+      "stderr": "pipe"
+    }
+  },
+  "suites": [
+    {
+      "title": "whatsapp-integration.spec.ts",
+      "file": "whatsapp-integration.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "WhatsApp Integration",
+          "file": "whatsapp-integration.spec.ts",
+          "line": 2,
+          "column": 6,
+          "specs": [
+            {
+              "title": "should generate WhatsApp URL with single product",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6052,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "WhatsApp Message: ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:\n\n1.+Almohada+Memory+Foam+Premium\n+++Cantidad:+1\n+++Precio+unitario:+$49.99\n+++Subtotal:+$49.99\n\n*Total:+$49.99*\n\n¿Podrían+ayudarme+con+esta+cotización?\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-01-16T20:04:34.117Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b136c2836fff6a9ee82-0a6a3b94047541fd1522",
+              "file": "whatsapp-integration.spec.ts",
+              "line": 13,
+              "column": 3
+            },
+            {
+              "title": "should generate WhatsApp URL with multiple products",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6280,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "WhatsApp Message (Multiple Products): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:\n\n1.+Almohada+Memory+Foam+Premium\n+++Cantidad:+1\n+++Precio+unitario:+$49.99\n+++Subtotal:+$49.99\n\n2.+Almohada+de+Plumas\n+++Cantidad:+1\n+++Precio+unitario:+$39.99\n+++Subtotal:+$39.99\n\n*Total:+$89.98*\n\n¿Podrían+ayudarme+con+esta+cotización?\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-01-16T20:04:34.127Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b136c2836fff6a9ee82-11b45633d606a55a3c58",
+              "file": "whatsapp-integration.spec.ts",
+              "line": 57,
+              "column": 3
+            },
+            {
+              "title": "should generate WhatsApp URL with correct quantities",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6691,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "WhatsApp Message (Quantity 3): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:\n\n1.+Almohada+Memory+Foam+Premium\n+++Cantidad:+3\n+++Precio+unitario:+$49.99\n+++Subtotal:+$149.97\n\n*Total:+$149.97*\n\n¿Podrían+ayudarme+con+esta+cotización?\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-01-16T20:04:34.116Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b136c2836fff6a9ee82-17eed3d4b5bb71a5e1b5",
+              "file": "whatsapp-integration.spec.ts",
+              "line": 104,
+              "column": 3
+            },
+            {
+              "title": "should update WhatsApp message after modifying cart",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 7357,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "WhatsApp Message (After Increment): ¡Hola!+Me+gustaría+cotizar+los+siguientes+productos+de+DreamBed:\n\n1.+Almohada+Memory+Foam+Premium\n+++Cantidad:+2\n+++Precio+unitario:+$49.99\n+++Subtotal:+$99.98\n\n*Total:+$99.98*\n\n¿Podrían+ayudarme+con+esta+cotización?\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-01-16T20:04:34.115Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b136c2836fff6a9ee82-066e62c089a8b8f0fef2",
+              "file": "whatsapp-integration.spec.ts",
+              "line": 147,
+              "column": 3
+            },
+            {
+              "title": "should format WhatsApp message correctly",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 5959,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-01-16T20:04:34.130Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b136c2836fff6a9ee82-bfc75c0ac7cb01a00c77",
+              "file": "whatsapp-integration.spec.ts",
+              "line": 194,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-01-16T20:04:33.541Z",
+    "duration": 8342.97,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

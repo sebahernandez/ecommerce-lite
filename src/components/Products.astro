@@ -1,0 +1,356 @@
+---
+import ProductCard from './ProductCard.astro';
+import productsData from '../data/Products.json';
+import type { Product } from '../types';
+
+const products: Product[] = productsData as Product[];
+const categories: string[] = ['Todos', ...new Set(products.map((p: Product) => p.category))];
+---
+
+<section id="productos" class="py-16 lg:py-20 bg-linear-to-b from-white to-gray-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Section Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center justify-center px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold mb-4">
+        Catálogo Completo
+      </div>
+      <h2 class="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+        Productos Premium
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Descubre nuestra selección exclusiva de almohadas y ropa de cama. Agrega tus favoritos al carrito y solicita tu cotización personalizada.
+      </p>
+    </div>
+
+    <!-- Filters & Sort (Desktop) -->
+    <div class="hidden lg:flex items-center justify-between mb-8 pb-6 border-b border-gray-200">
+      <div class="flex items-center gap-4">
+        <span class="text-sm font-medium text-gray-700">Filtrar por:</span>
+        <div id="category-filters-desktop" class="flex items-center gap-2">
+          {categories.map(category => (
+            <button
+              class={`category-filter px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${
+                category === 'Todos'
+                  ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                  : 'bg-white border border-gray-300 text-gray-700 hover:border-indigo-600 hover:text-indigo-600'
+              }`}
+              data-category={category}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="product-count" class="text-sm text-gray-600">{products.length} productos</span>
+        <select id="sort-select-desktop" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600">
+          <option value="">Ordenar por</option>
+          <option value="price-asc">Precio: Menor a Mayor</option>
+          <option value="price-desc">Precio: Mayor a Menor</option>
+          <option value="popular">Más Popular</option>
+          <option value="newest">Más Nuevo</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Mobile Filter Section -->
+    <div class="lg:hidden mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <span id="product-count-mobile" class="text-sm font-medium text-gray-700">{products.length} productos</span>
+        <select id="sort-select-mobile" class="px-3 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600">
+          <option value="">Ordenar</option>
+          <option value="price-asc">Precio: ↑</option>
+          <option value="price-desc">Precio: ↓</option>
+          <option value="popular">Popular</option>
+          <option value="newest">Nuevo</option>
+        </select>
+      </div>
+
+      <!-- Mobile Category Filters -->
+      <div id="category-filters-mobile" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        {categories.map(category => (
+          <button
+            class={`category-filter px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300 whitespace-nowrap ${
+              category === 'Todos'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white border border-gray-300 text-gray-700'
+            }`}
+            data-category={category}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+      {products.map(product => (
+        <div class="product-item" data-category={product.category}>
+          <ProductCard {...product} />
+        </div>
+      ))}
+    </div>
+
+  
+  </div>
+</section>
+
+<script define:vars={{ products }}>
+  // Product filtering and sorting functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const filterButtons = document.querySelectorAll('.category-filter');
+    const productsGrid = document.getElementById('products-grid');
+    const productCount = document.getElementById('product-count');
+    const productCountMobile = document.getElementById('product-count-mobile');
+    const sortSelectDesktop = document.getElementById('sort-select-desktop');
+    const sortSelectMobile = document.getElementById('sort-select-mobile');
+
+    let currentCategory = 'Todos';
+    let currentSort = '';
+
+    // Product data passed from server via define:vars
+    console.log('Products received:', products);
+
+    // Sort products based on criteria
+    const sortProducts = (products, sortBy) => {
+      const sortedProducts = [...products];
+
+      switch (sortBy) {
+        case 'price-asc':
+          return sortedProducts.sort((a, b) => a.price - b.price);
+        case 'price-desc':
+          return sortedProducts.sort((a, b) => b.price - a.price);
+        case 'popular':
+          // Sort by ID ascending (lower ID = more popular/established product)
+          return sortedProducts.sort((a, b) => a.id - b.id);
+        case 'newest':
+          // Sort by ID descending (higher ID = newer product)
+          return sortedProducts.sort((a, b) => b.id - a.id);
+        default:
+          return sortedProducts;
+      }
+    };
+
+    // Filter and render products
+    const filterAndRenderProducts = (category, sortBy) => {
+      if (!productsGrid) return;
+
+      // Filter products by category
+      let filteredProducts = category === 'Todos'
+        ? [...products]
+        : products.filter(p => p.category === category);
+
+      // Sort filtered products
+      filteredProducts = sortProducts(filteredProducts, sortBy);
+
+      // Update product count
+      const visibleCount = filteredProducts.length;
+      const countText = `${visibleCount} producto${visibleCount !== 1 ? 's' : ''}`;
+      if (productCount) productCount.textContent = countText;
+      if (productCountMobile) productCountMobile.textContent = countText;
+
+      // Clear grid with fade-out
+      const currentItems = productsGrid.querySelectorAll('.product-item');
+      currentItems.forEach(item => {
+        item.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        item.style.opacity = '0';
+        item.style.transform = 'scale(0.95)';
+      });
+
+      // Wait for fade-out then render new products
+      setTimeout(() => {
+        if (!productsGrid) return;
+        productsGrid.innerHTML = '';
+
+        filteredProducts.forEach(product => {
+          const productItem = document.createElement('div');
+          productItem.className = 'product-item';
+          productItem.setAttribute('data-category', product.category);
+          productItem.style.opacity = '0';
+          productItem.style.transform = 'scale(0.95)';
+
+          productItem.innerHTML = `
+            <article class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 h-full flex flex-col">
+              <div class="relative overflow-hidden aspect-[4/3]">
+                <img
+                  src="${product.image}"
+                  alt="${product.name}"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  loading="lazy"
+                />
+                <div class="absolute top-3 right-3 bg-indigo-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
+                  $${product.price.toFixed(2)}
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex-1">
+                  <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
+                    ${product.name}
+                  </h3>
+                  <p class="text-sm text-gray-600 mb-4 line-clamp-2">
+                    ${product.description}
+                  </p>
+                </div>
+                <button
+                  class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-all duration-300 flex items-center justify-center gap-2 group/btn add-to-cart"
+                  data-product-id="${product.id}"
+                  data-product-name="${product.name}"
+                  data-product-price="${product.price}"
+                  data-product-image="${product.image}"
+                >
+                  <svg class="w-5 h-5 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                  Agregar al carrito
+                </button>
+              </div>
+            </article>
+          `;
+
+          productsGrid.appendChild(productItem);
+
+          // Trigger fade-in animation
+          setTimeout(() => {
+            productItem.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            productItem.style.opacity = '1';
+            productItem.style.transform = 'scale(1)';
+          }, 50);
+        });
+
+        // Re-initialize add to cart buttons
+        initializeAddToCartButtons();
+      }, 200);
+    };
+
+    // Initialize add to cart functionality
+    const initializeAddToCartButtons = () => {
+      const addToCartButtons = document.querySelectorAll('.add-to-cart');
+
+      addToCartButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const productId = button.getAttribute('data-product-id');
+          const productName = button.getAttribute('data-product-name');
+          const productPrice = button.getAttribute('data-product-price');
+          const productImage = button.getAttribute('data-product-image');
+
+          const productData = {
+            id: parseInt(productId || '0', 10),
+            name: productName || '',
+            price: parseFloat(productPrice || '0'),
+            image: productImage || ''
+          };
+
+          // Get existing cart from localStorage
+          const cartString = localStorage.getItem('cart');
+          let cart = JSON.parse(cartString || '[]');
+
+          // Check if product already exists in cart
+          const existingProduct = cart.find(item => item.id === productData.id);
+
+          if (existingProduct) {
+            existingProduct.quantity += 1;
+          } else {
+            cart.push({ ...productData, quantity: 1 });
+          }
+
+          // Save to localStorage
+          localStorage.setItem('cart', JSON.stringify(cart));
+
+          // Dispatch custom event for cart update
+          window.dispatchEvent(new CustomEvent('cartUpdated'));
+
+          // Visual feedback
+          button.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            Agregado
+          `;
+          button.classList.add('bg-green-600', 'hover:bg-green-700');
+          button.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+
+          setTimeout(() => {
+            button.innerHTML = `
+              <svg class="w-5 h-5 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+              Agregar al carrito
+            `;
+            button.classList.remove('bg-green-600', 'hover:bg-green-700');
+            button.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+          }, 2000);
+        });
+      });
+    };
+
+    // Update button styles
+    const updateButtonStyles = (activeCategory) => {
+      filterButtons.forEach(button => {
+        const buttonCategory = button.getAttribute('data-category');
+
+        if (buttonCategory === activeCategory) {
+          button.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+          button.classList.add('bg-indigo-600', 'text-white');
+        } else {
+          button.classList.remove('bg-indigo-600', 'text-white');
+          button.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+        }
+      });
+    };
+
+    // Event listeners for category filters
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const category = button.getAttribute('data-category');
+        currentCategory = category || 'Todos';
+
+        updateButtonStyles(category || 'Todos');
+        filterAndRenderProducts(category || 'Todos', currentSort);
+      });
+    });
+
+    // Event listeners for sort selects (desktop and mobile)
+    const handleSortChange = (event) => {
+      const target = event.target;
+      currentSort = target.value;
+
+      // Sync both selects
+      if (sortSelectDesktop && sortSelectMobile) {
+        sortSelectDesktop.value = currentSort;
+        sortSelectMobile.value = currentSort;
+      }
+
+      filterAndRenderProducts(currentCategory, currentSort);
+    };
+
+    if (sortSelectDesktop) {
+      sortSelectDesktop.addEventListener('change', handleSortChange);
+    }
+
+    if (sortSelectMobile) {
+      sortSelectMobile.addEventListener('change', handleSortChange);
+    }
+
+    // Initialize - show all products
+    filterAndRenderProducts('Todos', '');
+    initializeAddToCartButtons();
+  });
+</script>
+
+<style>
+  .product-item {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+</style>
