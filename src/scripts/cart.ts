@@ -3,6 +3,11 @@
 
 import type { CartItem } from '../types';
 
+// Función auxiliar para formatear precios en CLP (sin decimales)
+function formatCLP(amount: number): string {
+  return `$${Math.round(amount).toLocaleString('es-CL')}`;
+}
+
 class ShoppingCart {
   private items: CartItem[];
 
@@ -116,7 +121,7 @@ class ShoppingCart {
           <div class="flex-1 min-w-0">
             <h4 class="font-semibold text-gray-900 mb-1 truncate">${item.name}</h4>
             <p class="text-xs text-gray-500 mb-1">${item.category}</p>
-            <p class="text-sm text-gray-600">$${item.price.toFixed(2)} c/u</p>
+            <p class="text-sm text-gray-600">${formatCLP(item.price)} c/u</p>
           </div>
 
           <!-- Quantity Controls -->
@@ -140,7 +145,7 @@ class ShoppingCart {
 
           <!-- Price -->
           <div class="text-right min-w-20">
-            <p class="font-bold text-indigo-600 text-lg">$${(item.price * item.quantity).toFixed(2)}</p>
+            <p class="font-bold text-indigo-600 text-lg">${formatCLP(item.price * item.quantity)}</p>
           </div>
 
           <!-- Delete Button -->
@@ -162,8 +167,8 @@ class ShoppingCart {
     const cartTotal = document.getElementById('cart-total');
     const cartSubtotal = document.getElementById('cart-subtotal');
 
-    if (cartTotal) cartTotal.textContent = `$${total.toFixed(2)}`;
-    if (cartSubtotal) cartSubtotal.textContent = `$${total.toFixed(2)}`;
+    if (cartTotal) cartTotal.textContent = formatCLP(total);
+    if (cartSubtotal) cartSubtotal.textContent = formatCLP(total);
   }
 
   private attachEventListeners(): void {
@@ -234,11 +239,11 @@ class ShoppingCart {
     this.items.forEach((item: CartItem, index: number) => {
       message += `${index + 1}. ${item.name}\n`;
       message += `   Cantidad: ${item.quantity}\n`;
-      message += `   Precio unitario: $${item.price.toFixed(2)}\n`;
-      message += `   Subtotal: $${(item.price * item.quantity).toFixed(2)}\n\n`;
+      message += `   Precio unitario: ${formatCLP(item.price)}\n`;
+      message += `   Subtotal: ${formatCLP(item.price * item.quantity)}\n\n`;
     });
 
-    message += `*Total: $${this.getTotal().toFixed(2)}*\n\n`;
+    message += `*Total: ${formatCLP(this.getTotal())}*\n\n`;
     message += '¿Podrían ayudarme con esta cotización?';
 
     const encodedMessage = encodeURIComponent(message);

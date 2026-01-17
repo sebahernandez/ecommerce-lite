@@ -1,0 +1,110 @@
+---
+interface Props {
+  endDate?: string; // Fecha de fin en formato ISO (ej: "2026-02-15T23:59:59")
+  title?: string;
+}
+
+const {
+  endDate = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(), // 15 días por defecto
+  title = "Termina en:"
+} = Astro.props;
+---
+
+<div class="countdown-container">
+  <p class="text-sm font-semibold text-gray-700 mb-3 text-center">{title}</p>
+  <div class="flex items-center justify-center gap-4 lg:gap-6">
+    <!-- Días -->
+    <div class="countdown-unit bg-white rounded-2xl shadow-lg px-4 py-3 lg:px-6 lg:py-4 border border-gray-100">
+      <div class="text-center">
+        <div id="countdown-days" class="text-2xl lg:text-3xl font-bold text-indigo-600">15</div>
+        <div class="text-xs text-gray-600 mt-1">Días</div>
+      </div>
+    </div>
+
+    <div class="text-xl lg:text-2xl font-bold text-gray-400">:</div>
+
+    <!-- Horas -->
+    <div class="countdown-unit bg-white rounded-2xl shadow-lg px-4 py-3 lg:px-6 lg:py-4 border border-gray-100">
+      <div class="text-center">
+        <div id="countdown-hours" class="text-2xl lg:text-3xl font-bold text-purple-600">08</div>
+        <div class="text-xs text-gray-600 mt-1">Horas</div>
+      </div>
+    </div>
+
+    <div class="text-xl lg:text-2xl font-bold text-gray-400">:</div>
+
+    <!-- Minutos -->
+    <div class="countdown-unit bg-white rounded-2xl shadow-lg px-4 py-3 lg:px-6 lg:py-4 border border-gray-100">
+      <div class="text-center">
+        <div id="countdown-minutes" class="text-2xl lg:text-3xl font-bold text-indigo-600">42</div>
+        <div class="text-xs text-gray-600 mt-1">Min</div>
+      </div>
+    </div>
+
+    <div class="text-xl lg:text-2xl font-bold text-gray-400">:</div>
+
+    <!-- Segundos -->
+    <div class="countdown-unit bg-white rounded-2xl shadow-lg px-4 py-3 lg:px-6 lg:py-4 border border-gray-100">
+      <div class="text-center">
+        <div id="countdown-seconds" class="text-2xl lg:text-3xl font-bold text-purple-600">30</div>
+        <div class="text-xs text-gray-600 mt-1">Seg</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ endDate }}>
+  function updateCountdown() {
+    const now = new Date().getTime();
+    const end = new Date(endDate).getTime();
+    const distance = end - now;
+
+    // Si el countdown terminó
+    if (distance < 0) {
+      document.getElementById('countdown-days').textContent = '00';
+      document.getElementById('countdown-hours').textContent = '00';
+      document.getElementById('countdown-minutes').textContent = '00';
+      document.getElementById('countdown-seconds').textContent = '00';
+      return;
+    }
+
+    // Calcular tiempo restante
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    // Actualizar el DOM
+    const daysEl = document.getElementById('countdown-days');
+    const hoursEl = document.getElementById('countdown-hours');
+    const minutesEl = document.getElementById('countdown-minutes');
+    const secondsEl = document.getElementById('countdown-seconds');
+
+    if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+    if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+    if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
+    if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
+  }
+
+  // Actualizar inmediatamente
+  updateCountdown();
+
+  // Actualizar cada segundo
+  setInterval(updateCountdown, 1000);
+</script>
+
+<style>
+  .countdown-unit {
+    transition: transform 0.2s ease;
+  }
+
+  .countdown-unit:hover {
+    transform: scale(1.05);
+  }
+
+  @media (max-width: 640px) {
+    .countdown-unit {
+      padding: 0.5rem 0.75rem;
+    }
+  }
+</style>

@@ -88,7 +88,7 @@ const categories: string[] = ['Todos', ...new Set(products.map((p: Product) => p
     <!-- Products Grid -->
     <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
       {products.map(product => (
-        <div class="product-item" data-category={product.category}>
+        <div class="product-item transition-all duration-300 hover:-translate-y-[-5px]" data-category={product.category}>
           <ProductCard {...product} />
         </div>
       ))}
@@ -138,6 +138,9 @@ const categories: string[] = ['Todos', ...new Set(products.map((p: Product) => p
     const filterAndRenderProducts = (category, sortBy) => {
       if (!productsGrid) return;
 
+      // Get all product items
+      const allItems = Array.from(productsGrid.querySelectorAll('.product-item'));
+
       // Filter products by category
       let filteredProducts = category === 'Todos'
         ? [...products]
@@ -152,139 +155,31 @@ const categories: string[] = ['Todos', ...new Set(products.map((p: Product) => p
       if (productCount) productCount.textContent = countText;
       if (productCountMobile) productCountMobile.textContent = countText;
 
-      // Clear grid with fade-out
-      const currentItems = productsGrid.querySelectorAll('.product-item');
-      currentItems.forEach(item => {
-        item.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-        item.style.opacity = '0';
-        item.style.transform = 'scale(0.95)';
+      // Create a map of product IDs to their sort order
+      const sortOrderMap = new Map();
+      filteredProducts.forEach((product, index) => {
+        sortOrderMap.set(product.id, index);
       });
 
-      // Wait for fade-out then render new products
-      setTimeout(() => {
-        if (!productsGrid) return;
-        productsGrid.innerHTML = '';
+      // Hide/show and reorder items
+      allItems.forEach(item => {
+        const itemCategory = item.getAttribute('data-category');
+        const productCard = item.querySelector('[data-product-id]');
+        const productId = productCard ? parseInt(productCard.getAttribute('data-product-id') || '0') : 0;
 
-        filteredProducts.forEach(product => {
-          const productItem = document.createElement('div');
-          productItem.className = 'product-item';
-          productItem.setAttribute('data-category', product.category);
-          productItem.style.opacity = '0';
-          productItem.style.transform = 'scale(0.95)';
-
-          productItem.innerHTML = `
-            <article class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 h-full flex flex-col">
-              <div class="relative overflow-hidden aspect-[4/3]">
-                <img
-                  src="${product.image}"
-                  alt="${product.name}"
-                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  loading="lazy"
-                />
-                <div class="absolute top-3 right-3 bg-indigo-600 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
-                  $${product.price.toFixed(2)}
-                </div>
-              </div>
-              <div class="p-5 flex-1 flex flex-col">
-                <div class="flex-1">
-                  <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
-                    ${product.name}
-                  </h3>
-                  <p class="text-sm text-gray-600 mb-4 line-clamp-2">
-                    ${product.description}
-                  </p>
-                </div>
-                <button
-                  class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-all duration-300 flex items-center justify-center gap-2 group/btn add-to-cart"
-                  data-product-id="${product.id}"
-                  data-product-name="${product.name}"
-                  data-product-price="${product.price}"
-                  data-product-image="${product.image}"
-                >
-                  <svg class="w-5 h-5 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                  </svg>
-                  Agregar al carrito
-                </button>
-              </div>
-            </article>
-          `;
-
-          productsGrid.appendChild(productItem);
-
-          // Trigger fade-in animation
-          setTimeout(() => {
-            productItem.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-            productItem.style.opacity = '1';
-            productItem.style.transform = 'scale(1)';
-          }, 50);
-        });
-
-        // Re-initialize add to cart buttons
-        initializeAddToCartButtons();
-      }, 200);
-    };
-
-    // Initialize add to cart functionality
-    const initializeAddToCartButtons = () => {
-      const addToCartButtons = document.querySelectorAll('.add-to-cart');
-
-      addToCartButtons.forEach(button => {
-        button.addEventListener('click', () => {
-          const productId = button.getAttribute('data-product-id');
-          const productName = button.getAttribute('data-product-name');
-          const productPrice = button.getAttribute('data-product-price');
-          const productImage = button.getAttribute('data-product-image');
-
-          const productData = {
-            id: parseInt(productId || '0', 10),
-            name: productName || '',
-            price: parseFloat(productPrice || '0'),
-            image: productImage || ''
-          };
-
-          // Get existing cart from localStorage
-          const cartString = localStorage.getItem('cart');
-          let cart = JSON.parse(cartString || '[]');
-
-          // Check if product already exists in cart
-          const existingProduct = cart.find(item => item.id === productData.id);
-
-          if (existingProduct) {
-            existingProduct.quantity += 1;
-          } else {
-            cart.push({ ...productData, quantity: 1 });
+        if (category === 'Todos' || itemCategory === category) {
+          item.style.display = '';
+          // Set order based on sort
+          const order = sortOrderMap.get(productId);
+          if (order !== undefined) {
+            item.style.order = order.toString();
           }
-
-          // Save to localStorage
-          localStorage.setItem('cart', JSON.stringify(cart));
-
-          // Dispatch custom event for cart update
-          window.dispatchEvent(new CustomEvent('cartUpdated'));
-
-          // Visual feedback
-          button.innerHTML = `
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-            </svg>
-            Agregado
-          `;
-          button.classList.add('bg-green-600', 'hover:bg-green-700');
-          button.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-
-          setTimeout(() => {
-            button.innerHTML = `
-              <svg class="w-5 h-5 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-              </svg>
-              Agregar al carrito
-            `;
-            button.classList.remove('bg-green-600', 'hover:bg-green-700');
-            button.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-          }, 2000);
-        });
+        } else {
+          item.style.display = 'none';
+        }
       });
     };
+
 
     // Update button styles
     const updateButtonStyles = (activeCategory) => {
@@ -336,7 +231,6 @@ const categories: string[] = ['Todos', ...new Set(products.map((p: Product) => p
 
     // Initialize - show all products
     filterAndRenderProducts('Todos', '');
-    initializeAddToCartButtons();
   });
 </script>
 
